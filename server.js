@@ -206,19 +206,21 @@ app.get("/healthz", (_req, res) => {
   });
 });
 
-app.use("/mcp", (req, res, next) => {
+function checkAuth(req, res, next) {
   if (!MCP_AUTH_TOKEN) {
     return res.status(503).json({ error: "MCP_AUTH_TOKEN is not configured on the server." });
   }
+  const pathToken = (req.params?.token || "").trim();
   const authHeader = req.headers.authorization || "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-  if (!token || !safeEqual(token, MCP_AUTH_TOKEN)) {
+  const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  const provided = pathToken || bearerToken;
+  if (!provided || !safeEqual(provided, MCP_AUTH_TOKEN)) {
     return res.status(401).json({ error: "Unauthorized" });
   }
   next();
-});
+}
 
-app.post("/mcp", async (req, res) => {
+async function handleMcpPost(req, res) {
   try {
     const server = createMcpServer();
     const transport = new StreamableHTTPServerTransport({
@@ -236,13 +238,16 @@ app.post("/mcp", async (req, res) => {
       res.status(500).json({ error: "Internal MCP server error" });
     }
   }
-});
+}
 
-app.get("/mcp", (_req, res) => {
+app.post("/mcp", checkAuth, handleMcpPost);
+app.post("/mcp/:token", checkAuth, handleMcpPost);
+
+app.get(["/mcp", "/mcp/:token"], (_req, res) => {
   res.status(405).json({ error: "Method Not Allowed. Use POST /mcp for stateless MCP requests." });
 });
 
-app.delete("/mcp", (_req, res) => {
+app.delete(["/mcp", "/mcp/:token"], (_req, res) => {
   res.status(405).json({ error: "Method Not Allowed. Stateless server has no sessions to delete." });
 });
 
