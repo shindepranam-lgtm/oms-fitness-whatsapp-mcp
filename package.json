@@ -1,0 +1,18 @@
+{
+  "name": "oms-fitness-whatsapp-business-mcp",
+  "version": "1.0.0",
+  "description": "OM'S FITNESS WhatsApp Business Cloud API MCP Server for Railway & Gemini Custom Connectors",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "express": "^4.21.2",
+    "zod": "^3.24.2"
+  }
+}
